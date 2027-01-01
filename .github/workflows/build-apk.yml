@@ -14,15 +14,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK & Build-Tools 34
+        run: |
+          set -e
+          export ANDROID_HOME=$HOME/android-sdk
+          mkdir -p $ANDROID_HOME/cmdline-tools
+          curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+          unzip -q /tmp/cmdtools.zip -d $ANDROID_HOME/cmdline-tools
+          mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator" >> $GITHUB_PATH
       - name: Install Gradle 8.7 & Generate Wrapper if needed
         run: |
+          set -e
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
             sudo apt-get update -qq && sudo apt-get install -y -qq gradle || true
             gradle wrapper --gradle-version 8.7 --distribution-type bin || true
           fi
       - name: Build Debug APK
         run: |
+          set -e
           if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
             chmod +x gradlew
             ./gradlew assembleDebug --no-daemon --stacktrace
