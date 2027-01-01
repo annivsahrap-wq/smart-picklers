@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Picklers - Pickleball Club Platform</title>
+<style>
+  :root { --navy:#0B1A2A; --lime:#B4F000; --lime-dark:#8FC000; --bg:#F4F7FA; --card:#FFFFFF; --border:#E2E8F0; --text:#0F172A; --muted:#64748B; --teal:#0C6C83; --emerald:#009B65; --amber:#F59E0B; --blue:#0284C7; --red:#EF4444; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{background:var(--bg);color:var(--text);min-height:100vh}
+  .btn{border:none;border-radius:10px;padding:8px 14px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn-navy{background:var(--navy);color:#fff}.btn-lime{background:var(--lime);color:var(--navy)}.btn-outline{background:#fff;color:var(--navy);border:1px solid var(--border)}
+  header{background:#fff;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  main{max-width:1200px;margin:18px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:.84rem}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+  th{background:#F1F5F9;font-size:.74rem;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header>
+  <div><strong>SMART <span style="color:#7AA800">PICKLERS</span></strong> • Pickleball Club Platform</div>
+  <div id="role-bar"></div>
+</header>
+<main id="app"></main>
+<script>
+const STORAGE_KEY='smartpicklers_apk_v1';
+const defaultState={tournament:'Smart Picklers Championship 2027',teams:[{id:'t1',name:'Dink Dynamos',p1:'Alex',p2:'Jordan',rating:1245},{id:'t2',name:'Kitchen Kings',p1:'Vikram',p2:'Rohan',rating:1190},{id:'t3',name:'Net Ninjas',p1:'Priya',p2:'Ananya',rating:1210}],matches:[{code:'SMRTPICK0000001',a:'t1',b:'t2',sa:11,sb:6,status:'Completed',winner:'t1',time:'10:00 AM',court:'Vibe Court 1'},{code:'SMRTPICK0000002',a:'t1',b:'t3',sa:0,sb:0,status:'Pending',winner:null,time:'10:30 AM',court:'Vibe Court 1'}]};
+let state=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')||defaultState;
+let role='admin';
+const team=id=>state.teams.find(t=>t.id===id)||{name:'TBD',p1:'',p2:''};
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+function render(){
+  document.getElementById('role-bar').innerHTML=['admin','umpire','user'].map(r=>`<button class="btn ${role===r?'btn-lime':'btn-outline'}" onclick="role='${r}';render()">${r.toUpperCase()}</button>`).join(' ');
+  document.getElementById('app').innerHTML=`
+    <div class="card">
+      <h2>${state.tournament}</h2>
+      <p style="color:#64748B;font-size:.85rem;margin:4px 0 12px">Role: <strong>${role.toUpperCase()}</strong> • Right-to-Right (0-0-2) Standard & Rally Scoring</p>
+      <div class="table-wrap"><table><thead><tr><th>Match ID</th><th>Time</th><th>Court</th><th>Team A</th><th>Score</th><th>Team B</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      ${state.matches.map((m,i)=>`<tr><td><strong>${m.code}</strong></td><td>${m.time}</td><td>${m.court}</td><td>${team(m.a).name} ${m.winner===m.a?'<mark>WINNER</mark>':''}</td><td><strong>${m.sa}-${m.sb}</strong></td><td>${team(m.b).name} ${m.winner===m.b?'<mark>WINNER</mark>':''}</td><td>${m.status}</td><td>${role!=='user'?`<button class="btn btn-lime" onclick="scorePt(${i})">+1 A</button> <button class="btn btn-navy" onclick="finishMatch(${i})">Finish</button>`:'View Only'}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+function scorePt(i){const m=state.matches[i];m.sa++;m.status='Live';save();render()}
+function finishMatch(i){const m=state.matches[i];m.status='Completed';m.winner=m.sa>=m.sb?m.a:m.b;save();render()}
+render();
+</script>
+</body>
+</html>
