@@ -15,9 +15,20 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - name: Install Gradle 8.7 & Generate Wrapper if needed
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq gradle || true
+            gradle wrapper --gradle-version 8.7 --distribution-type bin || true
+          fi
       - name: Build Debug APK
         run: |
-          gradle assembleDebug --no-daemon
+          if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
