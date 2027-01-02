@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Pickleball paddle handle -->
+    <path
+        android:fillColor="#334155"
+        android:pathData="M48,66h12v24c0,3.3 -2.7,6 -6,6h0c-3.3,0 -6,-2.7 -6,-6z" />
+    <!-- Pickleball paddle face -->
+    <path
+        android:fillColor="#B4F000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M54,18c15,0 26,10 26,23c0,11 -7,20 -16,24h-20c-9,-4 -16,-13 -16,-24c0,-13 11,-23 26,-23z" />
+    <!-- Paddle holes -->
+    <circle android:fillColor="#0B1A2A" cx="44" cy="34" r="2.2" />
+    <circle android:fillColor="#0B1A2A" cx="54" cy="31" r="2.2" />
+    <circle android:fillColor="#0B1A2A" cx="64" cy="34" r="2.2" />
+    <circle android:fillColor="#0B1A2A" cx="48" cy="44" r="2.2" />
+    <circle android:fillColor="#0B1A2A" cx="60" cy="44" r="2.2" />
+    <!-- Mini pickleball -->
+    <circle android:fillColor="#FFFFFF" cx="76" cy="28" r="7" />
+</vector>
